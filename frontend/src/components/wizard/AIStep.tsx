@@ -34,6 +34,7 @@ export default function AIStep({
   onNext,
   onBack,
 }: AIStepProps) {
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState<IssueCategory[]>([]);
   const [overrideCategory, setOverrideCategory] = useState<string>("");
@@ -49,6 +50,7 @@ export default function AIStep({
   }, []);
 
   const runAnalysis = async () => {
+    setError("");
     setLoading(true);
     try {
       const res = await aiService.analyzeImage(imageFile || undefined, imageUrl || undefined);
@@ -56,24 +58,7 @@ export default function AIStep({
       setOverrideCategory(res.category);
     } catch (e) {
       console.error("AI Analysis error", e);
-      // Realistic fallback mock
-      const fallback: AIAnalysis = {
-        category: "Pothole",
-        confidence: 0.94,
-        severity: "HIGH",
-        severity_score: 82,
-        detected_objects: [{ box_2d: [300, 200, 700, 800], label: "Pothole cavity", confidence: 0.94 }],
-        damage_indicators: ["Subsurface erosion", "Rim fragmentation", "Asphalt depth > 8cm"],
-        explanation: "Severe road-surface cavity detected posing vehicular suspension and motorcycle hazard.",
-        provider: "mock",
-        suggested_department: {
-          code: "ROADS",
-          name: "Roads & Infrastructure",
-          reason: "Road surface hazard requires asphalt patching team.",
-        },
-      };
-      onAnalysisComplete(fallback);
-      setOverrideCategory("Pothole");
+      setError("Unable to inspect this photo. Check the local API, image size and file format.");
     } finally {
       setLoading(false);
     }
@@ -87,10 +72,13 @@ export default function AIStep({
           AI Issue Analysis
         </h2>
         <p className="mt-1 text-xs text-slate-400">
-          CivicFix Vision Engine identifies damage patterns, confidence ratings, and suggested department routing.
+          Check the photo and confirm a category. Preset examples use sample results.
         </p>
       </div>
 
+      {error && <div role="alert" className="space-y-2 text-center text-amber-300">
+        <p>{error}</p><button type="button" className="underline" onClick={runAnalysis}>Try again</button>
+      </div>}
       {loading ? (
         <div className="relative aspect-video max-w-xl mx-auto overflow-hidden rounded-2xl border border-blue-500/40 bg-slate-950 flex flex-col items-center justify-center p-8 text-center">
           {/* Laser scanning effect */}
@@ -104,7 +92,7 @@ export default function AIStep({
             </div>
             <div className="text-sm font-semibold text-white">Analyzing Civic Issue...</div>
             <p className="text-xs text-slate-400 max-w-xs">
-              Segmenting road surface anomalies, evaluating safety hazards, and calculating severity score.
+              Measuring the photo and checking available category suggestions.
             </p>
           </div>
         </div>
@@ -169,7 +157,7 @@ export default function AIStep({
                     Confidence
                   </span>
                   <div className="text-base font-bold text-emerald-400 font-mono">
-                    {Math.round(analysis.confidence * 100)}%
+                    {analysis.confidence > 0 ? Math.round(analysis.confidence * 100) + "%" : "Unavailable"}
                   </div>
                 </div>
               </div>

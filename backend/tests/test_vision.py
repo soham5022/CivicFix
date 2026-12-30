@@ -33,3 +33,15 @@ def test_comparison_requires_review():
 def test_invalid_photo():
     with pytest.raises(HTTPException):
         asyncio.run(VisionAIProvider().analyze_image(b"invalid"))
+
+
+def test_file_upload_dispatches_to_pixels(monkeypatch):
+    from fastapi.testclient import TestClient
+    from main import app
+    monkeypatch.delenv("CIVICFIX_OLLAMA_MODEL", raising=False)
+    client = TestClient(app)
+    path = '/api/v1/ai/analyze-image'
+    response = client.post(path, files={'file':('tree.png', sample('red'), 'image/png')})
+    assert response.status_code == 200
+    assert response.json()['provider'] == 'local_pixels'
+    assert client.post(path, files={'file':('tree.png', b'bad', 'image/png')}).status_code == 422
