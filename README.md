@@ -1,3 +1,9 @@
+## Portfolio build · image review
+
+Run the original frontend and Python API locally with the requirements below. Upload a JPEG, PNG or WebP via the analysis form or POST a file to `/api/v1/ai/analyze-image`. Files and local upload URLs use measured pixel statistics. Set `CIVICFIX_OLLAMA_MODEL` to an installed vision model on the API host to add category suggestions via loopback. The default without a model is manual triage. The scripted example URLs remain a simulation. Resolution comparison accepts local uploads and always asks for human review.
+
+Run `python -m pytest tests/test_vision.py` in backend. Use only example data and local development accounts.
+
 # CivicFix — AI-Powered Civic Intelligence & Resolution Platform
 
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%2014-black?logo=next.js)](https://nextjs.org/)
